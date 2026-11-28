@@ -39,8 +39,8 @@ app.innerHTML = `
       </div>
     </div>
     <div class="transport">
-      <button id="play" class="play-button" type="button">
-        <span id="play-symbol" class="play-icon" aria-hidden="true"></span><span id="play-label" class="play-label">Play compás</span>
+      <button id="play" class="play-button" type="button" aria-label="Play compás">
+        <span id="play-symbol" class="play-icon" aria-hidden="true"></span>
       </button>
       <div class="transport-status">
         <p id="progress" class="playback-progress" hidden></p>
@@ -48,54 +48,53 @@ app.innerHTML = `
       </div>
     </div>
     <section class="controls" aria-label="Practice controls">
-      <div class="tempo-header">
-        <label for="tempo">Tempo <span class="tempo-unit" id="tempo-unit"></span></label>
-        <output id="bpm" for="tempo"></output>
-      </div>
       <div class="tempo-row">
+        <div class="tempo-readout">
+          <output id="bpm" for="tempo"></output>
+          <label for="tempo"><span class="visually-hidden">Tempo </span><span id="tempo-unit"></span></label>
+        </div>
         <button id="minus" aria-label="Decrease tempo" type="button">−</button>
         <input id="tempo" type="range" min="40" max="260">
         <button id="plus" aria-label="Increase tempo" type="button">+</button>
       </div>
-      <div class="sound-row">
-        <span>Sound</span>
+      <div class="secondary-controls">
         <div class="sound-options" role="group" aria-label="Solo a sound">
           <button id="palmas" type="button" aria-label="Palmas only">Palmas</button>
           <button id="click" type="button" aria-label="Click only">Click</button>
         </div>
-      </div>
-      <details class="rehearsal" id="rehearsal">
-        <summary>Rehearsal <span id="rehearsal-summary"></span></summary>
-        <div class="rehearsal-controls">
-          <div class="rehearsal-row">
-            <label for="loop-length">Loop length</label>
-            <select id="loop-length"></select>
+        <details class="rehearsal" id="rehearsal">
+          <summary><span class="rehearsal-caption">Options <span id="rehearsal-summary"></span></span></summary>
+          <div class="rehearsal-controls">
+            <div class="rehearsal-row">
+              <label for="loop-length">Loop length</label>
+              <select id="loop-length"></select>
+            </div>
+            <label class="rehearsal-row toggle-row" for="count-in">
+              Count-in <input id="count-in" type="checkbox">
+            </label>
+            <label class="rehearsal-row toggle-row" id="ending-row" for="ending" hidden>
+              <span id="ending-label"></span> <input id="ending" type="checkbox">
+            </label>
+            <p class="rehearsal-hint" id="ending-hint" hidden>Choose a loop length to add a cierre.</p>
+            <label class="rehearsal-row toggle-row" for="show-count">
+              Show count <input id="show-count" type="checkbox">
+            </label>
+            <fieldset class="mix">
+              <legend>Mix</legend>
+              <div class="mix-row">
+                <label for="palmas-level">Palmas level</label>
+                <input id="palmas-level" type="range" min="0" max="100">
+                <span id="palmas-value" aria-hidden="true"></span>
+              </div>
+              <div class="mix-row">
+                <label for="guide-level">Guide click level</label>
+                <input id="guide-level" type="range" min="0" max="100">
+                <span id="guide-value" aria-hidden="true"></span>
+              </div>
+            </fieldset>
           </div>
-          <label class="rehearsal-row toggle-row" for="count-in">
-            Count-in <input id="count-in" type="checkbox">
-          </label>
-          <label class="rehearsal-row toggle-row" id="ending-row" for="ending" hidden>
-            <span id="ending-label"></span> <input id="ending" type="checkbox">
-          </label>
-          <p class="rehearsal-hint" id="ending-hint" hidden>Choose a loop length to add a cierre.</p>
-          <label class="rehearsal-row toggle-row" for="show-count">
-            Show count <input id="show-count" type="checkbox">
-          </label>
-          <fieldset class="mix">
-            <legend>Mix</legend>
-            <div class="mix-row">
-              <label for="palmas-level">Palmas level</label>
-              <input id="palmas-level" type="range" min="0" max="100">
-              <span id="palmas-value" aria-hidden="true"></span>
-            </div>
-            <div class="mix-row">
-              <label for="guide-level">Guide click level</label>
-              <input id="guide-level" type="range" min="0" max="100">
-              <span id="guide-value" aria-hidden="true"></span>
-            </div>
-          </fieldset>
-        </div>
-      </details>
+        </details>
+      </div>
     </section>
   </main>`;
 
@@ -118,7 +117,6 @@ const model = {
   'bridge-width': referenceRatio(bridgeWidth),
   'bridge-height': referenceRatio(bridgeDepth),
   'bridge-top': referenceRatio(-saddleY - 6),
-  'bridge-clearance': referenceRatio(-saddleY - 6 + bridgeDepth) - 0.5,
   'rosette-radius': rosetteOuterRadius * millimetre,
 };
 for (const [property, ratio] of Object.entries(model)) {
@@ -134,7 +132,6 @@ const centerCount = app.querySelector<HTMLElement>('.wheel-center strong')!;
 const centerSub = app.querySelector<HTMLElement>('.center-sub')!;
 const play = app.querySelector<HTMLButtonElement>('#play')!;
 const playSymbol = app.querySelector<HTMLElement>('#play-symbol')!;
-const playLabel = app.querySelector<HTMLElement>('#play-label')!;
 const progress = app.querySelector<HTMLElement>('#progress')!;
 const message = app.querySelector<HTMLElement>('#message')!;
 const tempo = app.querySelector<HTMLInputElement>('#tempo')!;
@@ -142,6 +139,7 @@ const tempoUnit = app.querySelector<HTMLElement>('#tempo-unit')!;
 const bpm = app.querySelector<HTMLOutputElement>('#bpm')!;
 const palmas = app.querySelector<HTMLButtonElement>('#palmas')!;
 const click = app.querySelector<HTMLButtonElement>('#click')!;
+const rehearsal = app.querySelector<HTMLDetailsElement>('#rehearsal')!;
 const rehearsalSummary = app.querySelector<HTMLElement>('#rehearsal-summary')!;
 const loopLength = app.querySelector<HTMLSelectElement>('#loop-length')!;
 const countIn = app.querySelector<HTMLInputElement>('#count-in')!;
@@ -211,8 +209,8 @@ function renderPreset(): void {
   }));
   endingLabel.textContent = preset.ending?.label ?? '';
   tempoUnit.textContent = preset.bpmUnit === 'subdivisions' || preset.beats.some(beat => beat.units > 1)
-    ? '· subdivisions/min'
-    : '· pulses/min';
+    ? 'Subdivisions/min'
+    : 'Pulses/min';
   renderTempo();
   renderMix();
   renderRehearsal();
@@ -295,7 +293,7 @@ function renderCount(): void {
 
 function renderTransport(): void {
   playSymbol.className = transport === 'idle' ? 'play-icon' : 'stop-icon';
-  playLabel.textContent = transport === 'idle' ? 'Play compás' : transport === 'starting' ? 'Cancel start' : 'Stop';
+  play.setAttribute('aria-label', transport === 'idle' ? 'Play compás' : transport === 'starting' ? 'Cancel start' : 'Stop');
 }
 
 function stopPlayback(): void {
@@ -377,6 +375,10 @@ click.onclick = () => setMix(0, 1);
 palmasLevel.oninput = () => setMix(palmasLevel.valueAsNumber / 100, setup.guide);
 guideLevel.oninput = () => setMix(setup.palmas, guideLevel.valueAsNumber / 100);
 loopLength.onchange = countIn.onchange = ending.onchange = setLoopOptions;
+rehearsal.addEventListener('toggle', () => {
+  const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
+  window.scrollTo({ top: rehearsal.open ? document.documentElement.scrollHeight : 0, behavior });
+});
 showCount.onchange = () => {
   setup.showCount = showCount.checked;
   if (!setup.showCount) soundhole?.reset();

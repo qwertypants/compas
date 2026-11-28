@@ -1,15 +1,39 @@
 const CACHE = 'compas-__VERSION__';
 const ASSETS = __ASSETS__;
-self.addEventListener('install', event => { event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS))); });
-self.addEventListener('activate', event => { event.waitUntil(self.clients.claim()); });
+const assetPaths = new Set(ASSETS);
+
+self.addEventListener('install', event => {
+  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)));
+});
+
+self.addEventListener('activate', event => {
+  event.waitUntil(self.clients.claim());
+});
+
 self.addEventListener('fetch', event => {
-  if (event.request.method !== 'GET' || new URL(event.request.url).origin !== self.location.origin) return;
-  if (event.request.mode === 'navigate') {
-    event.respondWith(fetch(event.request).catch(() => caches.match('/', { cacheName: CACHE })));
+  const { request } = event;
+  const url = new URL(request.url);
+  if (request.method !== 'GET' || url.origin !== self.location.origin) return;
+
+  if (request.mode === 'navigate') {
+    event.respondWith(fetch(request).catch(async () => {
+      const cache = await caches.open(CACHE);
+      return cache.match('/');
+    }));
     return;
   }
-  // The precache holds static files. A module request can carry a different
-  // Origin header than the precache fetch even when both URLs are same-origin.
-  event.respondWith(caches.match(event.request, { cacheName: CACHE, ignoreVary: true })
-    .then(async cached => cached || await caches.match(event.request) || fetch(event.request)));
+
+  if (url.search) return;
+  if (!assetPaths.has(url.pathname)) {
+    // An existing tab can still request a hashed chunk from its earlier release.
+    if (url.pathname.startsWith('/assets/')) {
+      event.respondWith(caches.match(request, { ignoreVary: true }).then(cached => cached || fetch(request)));
+    }
+    return;
+  }
+  event.respondWith(caches.open(CACHE).then(async cache => {
+    // This release's public files are identical for every same-origin request mode.
+    const cached = await cache.match(request, { ignoreVary: true });
+    return cached || fetch(request);
+  }));
 });

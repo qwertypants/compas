@@ -18,6 +18,9 @@ test('offline navigation and same-origin assets come from the active release', a
       },
     },
     caches: {
+      async match(request) {
+        return request === '/' ? 'previous index' : undefined;
+      },
       async open(cacheName) {
         assert.equal(cacheName, 'compas-current');
         return {

@@ -166,7 +166,7 @@ export class CompasPlayer {
 
   private loadClap(context: AudioContext): Promise<void> {
     if (this.clap) return Promise.resolve();
-    this.clapRequest ??= fetch('/clap.wav')
+    this.clapRequest ??= fetch(`${import.meta.env?.BASE_URL ?? '/'}clap.wav`)
       .then(response => {
         if (!response.ok) throw new Error('Palmas sound could not load.');
         return response.arrayBuffer();

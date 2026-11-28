@@ -443,6 +443,95 @@ button:focus-visible, select:focus-visible, input:focus-visible {
 @media (min-width: 650px) {
   .guitar { --wheel-size: 346px; }
 }
+
+@media (max-width: 649px) and (max-height: 899px), (max-height: 680px) {
+  .guitar {
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-left: env(safe-area-inset-left, 0px);
+    --safe-right: env(safe-area-inset-right, 0px);
+    --left-gutter: max(12px, var(--safe-left));
+    --right-gutter: max(12px, var(--safe-right));
+    --practice-width: calc(min(100vw, 980px) - var(--left-gutter) - var(--right-gutter));
+    --wheel-size: clamp(184px, calc(100svh - 310px - var(--safe-top) - var(--safe-bottom)), min(292px, var(--practice-width)));
+    padding: max(8px, var(--safe-top)) var(--right-gutter) max(8px, var(--safe-bottom)) var(--left-gutter);
+    row-gap: 6px;
+  }
+
+  .practice-header {
+    width: min(100%, 372px);
+    padding-bottom: 0;
+  }
+
+  .transport {
+    display: grid;
+    grid-template-columns: minmax(110px, 126px) minmax(0, 1fr);
+    align-content: start;
+    align-items: center;
+    gap: 8px;
+    width: min(100%, 372px);
+    min-height: 0;
+    padding: 0;
+  }
+
+  .play-button { width: 100%; }
+
+  #message {
+    margin: 0;
+    max-width: none;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+
+  #message:not(:empty) { padding: 4px 6px; }
+
+  .controls {
+    width: min(100%, 372px);
+    padding: 8px 10px;
+  }
+
+  .tempo-row { margin: 3px 0; }
+}
+
+@media (orientation: portrait) and (max-width: 649px) and (min-height: 800px) and (max-height: 899px) {
+  .transport {
+    min-height: clamp(
+      44px,
+      calc(100svh - var(--wheel-size) - 270px - var(--safe-top) - var(--safe-bottom)),
+      calc(var(--bridge-clearance) * var(--wheel-size) + 8px)
+    );
+  }
+}
+
+@media (orientation: landscape) and (min-width: 500px) and (max-height: 680px) {
+  .guitar {
+    --wheel-size: min(306px, calc((var(--practice-width) - 12px) / 2), max(184px, calc(100svh - 20px - var(--safe-top) - var(--safe-bottom))));
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: 'wheel header' 'wheel transport' 'wheel controls';
+    column-gap: 12px;
+    align-content: center;
+    align-items: center;
+  }
+
+  .wheel { grid-area: wheel; }
+  .practice-header { grid-area: header; }
+  .transport { grid-area: transport; }
+  .controls { grid-area: controls; }
+
+  .practice-header h1 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .rhythm-control { width: 100%; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .play-button { transition: none; }
   .play-button:active { transform: none; }

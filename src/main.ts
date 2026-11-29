@@ -54,7 +54,7 @@ app.innerHTML = `
           <label for="tempo"><span class="visually-hidden">Tempo </span><span id="tempo-unit"></span></label>
         </div>
         <button id="minus" aria-label="Decrease tempo" type="button">−</button>
-        <input id="tempo" type="range" min="40" max="260">
+        <input id="tempo" type="range" min="40" max="260" step="1">
         <button id="plus" aria-label="Increase tempo" type="button">+</button>
       </div>
       <div class="secondary-controls">
@@ -63,7 +63,7 @@ app.innerHTML = `
           <button id="click" type="button" aria-label="Click only">Click</button>
         </div>
         <details class="rehearsal" id="rehearsal">
-          <summary><span class="rehearsal-caption">Options <span id="rehearsal-summary"></span></span></summary>
+          <summary aria-label="Options"><span aria-hidden="true">•••</span></summary>
           <div class="rehearsal-controls">
             <div class="rehearsal-row">
               <label for="loop-length">Loop length</label>
@@ -140,7 +140,6 @@ const bpm = app.querySelector<HTMLOutputElement>('#bpm')!;
 const palmas = app.querySelector<HTMLButtonElement>('#palmas')!;
 const click = app.querySelector<HTMLButtonElement>('#click')!;
 const rehearsal = app.querySelector<HTMLDetailsElement>('#rehearsal')!;
-const rehearsalSummary = app.querySelector<HTMLElement>('#rehearsal-summary')!;
 const loopLength = app.querySelector<HTMLSelectElement>('#loop-length')!;
 const countIn = app.querySelector<HTMLInputElement>('#count-in')!;
 const ending = app.querySelector<HTMLInputElement>('#ending')!;
@@ -247,12 +246,6 @@ function renderRehearsal(): void {
   endingHint.hidden = !hasEnding || finiteLoop;
   ending.checked = setup.ending && finiteLoop;
   showCount.checked = setup.showCount;
-
-  const summary = [];
-  if (setup.loopLength !== 'continuous') summary.push(cycleLabel(setup.loopLength));
-  if (setup.countIn) summary.push('Count-in');
-  if (ending.checked && hasEnding) summary.push('Cierre');
-  rehearsalSummary.textContent = summary.join(' · ');
 }
 
 function renderCount(): void {
